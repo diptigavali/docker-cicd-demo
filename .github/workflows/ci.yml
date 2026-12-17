@@ -1,0 +1,30 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+
+jobs:
+  build-and-verify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run basic verification commands
+        run: |
+          echo "Running CI pipeline on branch: $GITHUB_REF_NAME"
+          ls -la
+          node --version
+          node --check server.js
+
+      - name: Build Docker image
+        run: docker build -t docker-cicd-demo .
+
+      - name: Run and verify Docker container
+        run: |
+          docker run -d -p 3000:3000 --name ci-test docker-cicd-demo
+          sleep 2
+          curl -f http://localhost:3000
+          curl -f http://localhost:3000/health
+          docker rm -f ci-test
